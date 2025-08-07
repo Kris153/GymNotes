@@ -146,16 +146,13 @@ function WorkoutTemplate({ workout } : { workout?: WorkoutModel }) {
     }
     newExerciseName();
     
-    // api send workoutExercises - tags/id must be added on endpoint
     try {
       await fetchSubmitNewWorkout(tempExercisesList);
     } catch (err) {
       alert(err);
       console.error(err);
     }
-    console.log('mhm', tempExercisesList);
-    router.push('/my-workouts');
-    setConfirmHover(false);
+    window.location.reload();
   }
 
   function handleFormActivate() {

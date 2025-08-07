@@ -22,7 +22,7 @@ export type WorkoutModel = {
   hasLiked: boolean;
   hasDisliked: boolean;
   exercises: ExerciseModel[];
-  dateCreated: Dayjs;
+  date: Dayjs;
 }
 
 export type WorkoutsListProps = {

@@ -1,19 +1,5 @@
 import axios from 'axios';
-
-let isRefreshing = false;
-let failedQueue: any[] = [];
-
-const processQueue = (error: any, token: string | null = null) => {
-  failedQueue.forEach((prom) => {
-    if (error) {
-      prom.reject(error);
-    } else {
-      prom.resolve(token);
-    }
-  });
-
-  failedQueue = [];
-};
+import { jwtDecode } from 'jwt-decode';
 
 const api = axios.create({
   baseURL: 'http://localhost:8080',
@@ -23,51 +9,38 @@ const api = axios.create({
   withCredentials: true
 });
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
-  if (token && config.headers) {
+interface JwtPayload {
+  exp: number;
+}
+
+function isTokenExpired(token: string): boolean {
+  try {
+    const decoded = jwtDecode<JwtPayload>(token);
+    const now = Math.floor(Date.now() / 1000);
+    return decoded.exp < now;
+  } catch {
+    return true;
+  }
+}
+
+api.interceptors.request.use(async (config) => {
+  let token = localStorage.getItem('accessToken') || '';
+  if(token && isTokenExpired(token)) {
+    try {
+      const refreshToken = localStorage.getItem('refreshToken');
+      const res = await axios.post('http://localhost:8080/refresh', {}, {
+        params: { refreshToken }
+      });
+      token = res.data.token.access_token;
+    } catch(err) {
+      localStorage.clear();
+    }
+  }
+
+  if (token) {
     config.headers['Authorization'] = `Bearer ${token}`;
   }
   return config;
 }, (error) => Promise.reject(error));
-
-api.interceptors.response.use((response) => response, async (error) => {
-  const originalRequest = error.config;
-
-  if (error.response?.status === 401 && !originalRequest._retry) {
-    if (isRefreshing) {
-      return new Promise((resolve, reject) => {
-        failedQueue.push({
-          resolve: (token: string) => {
-            originalRequest.headers['Authorization'] = 'Bearer ' + token;
-            resolve(api(originalRequest));
-          },
-          reject: (err: any) => reject(err)
-        });
-      });
-    }
-
-    originalRequest._retry = true;
-    isRefreshing = true;
-
-    try {
-      const res = await axios.post('http://localhost:8080/refresh', {}, { withCredentials: true });
-
-      const newAccessToken = res.data.accessToken;
-      localStorage.setItem('accessToken', newAccessToken);
-      api.defaults.headers.common['Authorization'] = 'Bearer ' + newAccessToken;
-
-      processQueue(null, newAccessToken);
-      return api(originalRequest);
-    } catch (err) {
-      processQueue(err, null);
-      localStorage.removeItem('accessToken');
-      return Promise.reject(err);
-    } finally {
-      isRefreshing = false;
-    }
-  }
-  return Promise.reject(error);
-});
 
 export default api;

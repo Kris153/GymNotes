@@ -89,16 +89,16 @@ export default function WorkoutsList({ workouts, personal, removeWorkout, fetchM
                 hasLiked={workout.hasLiked}
                 hasDisliked={workout.hasDisliked}
                 exercises={workout.exercises}
-                date={workout.dateCreated}
+                date={workout.date}
                 removeWorkout={removeWorkout}
                 personal={personal}
               />
             </div>
           ))}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+        <div style={{ display: 'flex', position: 'sticky', top: '0px', height: 'fit-content', flexDirection: 'column', alignItems: 'center', textAlign: 'center' }}>
           {loading ? <Loading>Loading Workouts</Loading> : <></>}
-          <div style={{ display: 'flex', position: 'sticky', top: '0px', height: 'fit-content' }}>
+          <div style={{ position: 'relative' }}>
             <CalendarMonthIcon sx={{
               cursor: loading ? 'not-allowed' : 'pointer',
               width: '100px',
@@ -111,7 +111,7 @@ export default function WorkoutsList({ workouts, personal, removeWorkout, fetchM
               onClick={() => !loading && setCalendar(!calendar)}
             />
             {calendar && <LocalizationProvider dateAdapter={AdapterDayjs}>
-              <DateCalendar value={dateFilter} onChange={(newDate) => setDateFilter(dayjs(newDate))} sx={{ backgroundColor: 'white', color: 'black', borderRadius: '20px', position: 'absolute', left: '100px', top: '10px' }} />
+              <DateCalendar value={dateFilter} onChange={(newDate) => setDateFilter(dayjs(newDate))} sx={{ backgroundColor: 'white', color: 'black', borderRadius: '20px', position: 'absolute', left: '100px', top: '13px' }} />
             </LocalizationProvider>}
           </div>
         </div>

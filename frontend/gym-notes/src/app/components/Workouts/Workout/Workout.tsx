@@ -287,7 +287,6 @@ function Workout({ id, likes, dislikes, hasLiked, hasDisliked, exercises, date, 
       setIsLiked(prev.like);
       setDislikesQuantity(prev.dislikesCount);
       setLikesQuantity(prev.likesCount);
-      alert(err);
       console.error(err);
     }
   }
@@ -310,7 +309,6 @@ function Workout({ id, likes, dislikes, hasLiked, hasDisliked, exercises, date, 
       setIsLiked(prev.like);
       setDislikesQuantity(prev.dislikesCount);
       setLikesQuantity(prev.likesCount);
-      alert(err);
       console.error(err);
     }
   }

@@ -4,7 +4,7 @@ import { Button } from "@mui/material";
 import styles from "./page.module.css";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { loginUser, registerUser, tempLoginUser, tempRegisterUser } from "../requests/fetchs";
+import { loginUser, registerUser } from "../requests/fetchs";
 import Loading from "../components/Loading/Loading";
 
 export default function AuthPage() {
@@ -43,7 +43,7 @@ export default function AuthPage() {
                 alert('Login failed: ' + (err as Error).message);
             }
         }
-        await new Promise(res => setTimeout(res, 2000));
+        // await new Promise(res => setTimeout(res, 2000));
         setLoading(false);
     }
 
